@@ -15,7 +15,7 @@ st.set_page_config(
 USD_TO_VND = 25000
 
 def format_vnd(amount):
-    return f"{amount:,.0f} VNĐ".replace(",", ".")
+    return f"{amount:,.0f} VNĐ"
 
 # ==================== PREMIUM DASHBOARD CSS ====================
 st.markdown("""
@@ -388,7 +388,7 @@ with st.sidebar:
     • Thuật toán: <b>Rừng ngẫu nhiên (Random Forest)</b><br>
     • Tối ưu hóa: <b>Tìm kiếm lưới (GridSearchCV)</b><br>
     • Cân bằng lớp: <b>SMOTE (Tập huấn luyện)</b><br>
-    • Quy đổi tiền tệ: <b>1 USD = 25.000 VNĐ</b>
+    • Quy đổi tiền tệ: <b>1 USD = 25,000 VNĐ</b>
 </div>
 <div class="sidebar-card">
     <b>Phân tầng Cảnh báo</b><br>
@@ -405,7 +405,7 @@ st.markdown("""
     <p>Phân tích xác suất rời bỏ theo thời gian thực, giải thích nguyên nhân rủi ro và ước tính doanh thu cần bảo vệ bằng VNĐ.</p>
     <div class="hero-badges">
         <span class="hero-badge">Mô hình Random Forest + SMOTE</span>
-        <span class="hero-badge">Dữ liệu Viễn thông (7.043 KH)</span>
+        <span class="hero-badge">Dữ liệu Viễn thông (7,043 KH)</span>
         <span class="hero-badge">Phân tích Doanh thu Rủi ro (VNĐ)</span>
     </div>
 </div>
@@ -432,13 +432,20 @@ with tab1:
                 index=["Month-to-month", "One year", "Two year"].index(st.session_state.get("contract", "Month-to-month")),
                 format_func=lambda x: CONTRACT_LABELS[x]
             )
-            monthly_charges_vnd = st.number_input(
+            default_vnd = int(st.session_state.get("monthly_vnd", 1750000))
+            monthly_charges_str = st.text_input(
                 "Cước hàng tháng (VNĐ)",
-                min_value=450000,
-                max_value=3000000,
-                value=int(st.session_state.get("monthly_vnd", 1750000)),
-                step=50000
+                value=f"{default_vnd:,}",
+                help="Nhập số tiền tùy ý, có thể dùng dấu phẩy (ví dụ: 1,750,000 hoặc 120,000,000)"
             )
+            try:
+                monthly_charges_vnd = float(monthly_charges_str.replace(",", "").replace(".", "").strip())
+                if monthly_charges_vnd < 0:
+                    raise ValueError
+            except ValueError:
+                st.error("Vui lòng nhập đúng định dạng số tiền (ví dụ: 1,750,000).")
+                monthly_charges_vnd = 1750000.0
+
             monthly_charges_usd = monthly_charges_vnd / USD_TO_VND
             total_charges_usd = tenure * monthly_charges_usd
 
@@ -579,8 +586,8 @@ with tab2:
 
             st.write("")
             m1, m2, m3, m4 = st.columns(4, gap="medium")
-            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}".replace(",", "."), "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
-            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}".replace(",", "."), f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
+            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}", "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
+            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}", f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
             m3.markdown(render_kpi("Doanh thu rủi ro / tháng", format_vnd(monthly_rev_risk_vnd), "Tổng cước tháng nhóm rủi ro cao", "amber"), unsafe_allow_html=True)
             m4.markdown(render_kpi("Doanh thu rủi ro / năm", format_vnd(annual_rev_risk_vnd), "Ước tính tổn thất 12 tháng", "red"), unsafe_allow_html=True)
 
