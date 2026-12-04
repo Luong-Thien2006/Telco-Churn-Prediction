@@ -11,152 +11,246 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ==================== CUSTOM CSS (CLEAN SAAS STYLE) ====================
+# ==================== PREMIUM DASHBOARD CSS ====================
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    html, body, [class*="css"] {
-        font-family: 'Inter', sans-serif;
-    }
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
 
-    /* Nền tổng thể xám nhạt để nổi bật các thẻ trắng */
-    .stApp {
-        background-color: #f4f6f9;
-    }
+/* Ẩn thanh màu đỏ trên cùng & footer mặc định của Streamlit */
+div[data-testid="stDecoration"] { display: none; }
+footer { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
 
-    /* Thu gọn khoảng trắng thừa trên cùng */
-    .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-    }
+.stApp {
+    background-color: #f1f5f9;
+}
 
-    /* Khung Header chính */
-    .app-header {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-left: 5px solid #2563eb;
-        border-radius: 12px;
-        padding: 1.25rem 1.75rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .app-header h1 {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin: 0 0 0.25rem 0;
-    }
-    .app-header p {
-        font-size: 0.92rem;
-        color: #64748b;
-        margin: 0;
-    }
+.block-container {
+    padding-top: 1.2rem;
+    padding-bottom: 2.5rem;
+    max-width: 1320px;
+}
 
-    /* Tùy chỉnh thanh Tabs dạng nút bo tròn */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #e2e8f0;
-        padding: 5px;
-        border-radius: 10px;
-        width: fit-content;
-        margin-bottom: 1rem;
-    }
-    .stTabs [data-baseweb="tab"] {
-        height: 38px;
-        padding: 0 20px;
-        border-radius: 7px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        color: #475569;
-        background-color: transparent;
-        border: none;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #ffffff !important;
-        color: #1e40af !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-    .stTabs [data-baseweb="tab-highlight"] {
-        display: none;
-    }
+/* Hero Banner Gradient */
+.hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.25);
+}
+.hero-banner h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0 0 0.4rem 0;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+.hero-banner p {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    margin: 0 0 1rem 0;
+}
+.hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.hero-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #f8fafc;
+}
 
-    /* Thẻ Metric Cards */
-    div[data-testid="stMetric"] {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        padding: 16px 20px;
-        border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-    }
-    div[data-testid="stMetricLabel"] {
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #64748b;
-    }
-    div[data-testid="stMetricValue"] {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #0f172a;
-    }
+/* Pill Tabs hiện đại */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 6px;
+    background-color: #e2e8f0;
+    padding: 5px;
+    border-radius: 12px;
+    width: fit-content;
+    margin-bottom: 1.25rem;
+}
+.stTabs [data-baseweb="tab"] {
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #475569;
+    background-color: transparent;
+    border: none;
+}
+.stTabs [aria-selected="true"] {
+    background-color: #ffffff !important;
+    color: #1d4ed8 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.stTabs [data-baseweb="tab-highlight"] { display: none; }
 
-    /* Khung Form nhập liệu */
-    div[data-testid="stForm"] {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 1.5rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
+/* Custom KPI Cards */
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.15rem 1.35rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    height: 100%;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+.kpi-accent-blue { border-top: 4px solid #2563eb; }
+.kpi-accent-red { border-top: 4px solid #dc2626; }
+.kpi-accent-amber { border-top: 4px solid #d97706; }
+.kpi-accent-green { border-top: 4px solid #16a34a; }
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-bottom: 0.4rem;
+}
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.kpi-sub {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 0.3rem;
+    font-weight: 500;
+}
 
-    /* Tiêu đề nhóm trong Form */
-    .form-section-title {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #1e293b;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        padding-bottom: 0.5rem;
-        margin-bottom: 0.75rem;
-        border-bottom: 2px solid #f1f5f9;
-    }
+/* Khung Form nhập liệu */
+div[data-testid="stForm"] {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.6rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+.form-section-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 2px solid #eff6ff;
+}
 
-    /* Thẻ giải thích yếu tố rủi ro / bảo vệ */
-    .driver-card-risk {
-        background-color: #fef2f2;
-        border: 1px solid #fecaca;
-        border-left: 4px solid #dc2626;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 8px;
-        font-size: 0.9rem;
-        color: #7f1d1d;
-    }
-    .driver-card-safe {
-        background-color: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        border-left: 4px solid #16a34a;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 8px;
-        font-size: 0.9rem;
-        color: #14532d;
-    }
+/* Nút bấm bo tròn mượt hơn */
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: all 0.15s ease !important;
+}
 
-    /* Sidebar tinh gọn */
-    section[data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-right: 1px solid #e2e8f0;
-    }
-    .sidebar-box {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 14px;
-        margin-bottom: 12px;
-        font-size: 0.88rem;
-        color: #334155;
-    }
+/* Khung khuyến nghị giữ chân */
+.policy-box {
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.policy-high {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 5px solid #dc2626;
+    color: #7f1d1d;
+}
+.policy-med {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 5px solid #d97706;
+    color: #78350f;
+}
+.policy-low {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 5px solid #16a34a;
+    color: #14532d;
+}
+.policy-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+}
+
+/* Thẻ yếu tố tác động (Risk Drivers) */
+.driver-card-risk {
+    background-color: #ffffff;
+    border: 1px solid #fee2e2;
+    border-left: 4px solid #ef4444;
+    border-radius: 10px;
+    padding: 11px 15px;
+    margin-bottom: 9px;
+    font-size: 0.9rem;
+    color: #334155;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+.driver-card-safe {
+    background-color: #ffffff;
+    border: 1px solid #dcfce7;
+    border-left: 4px solid #22c55e;
+    border-radius: 10px;
+    padding: 11px 15px;
+    margin-bottom: 9px;
+    font-size: 0.9rem;
+    color: #334155;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+}
+.sidebar-brand {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #ffffff;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+.sidebar-brand h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sidebar-brand span {
+    font-size: 0.78rem;
+    color: #bfdbfe;
+}
+.sidebar-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+    color: #334155;
+    line-height: 1.6;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -172,11 +266,20 @@ except Exception as e:
     st.stop()
 
 # ==================== HELPER FUNCTIONS ====================
+def render_kpi(label, value, sub="", accent="blue"):
+    return f"""
+<div class="kpi-card kpi-accent-{accent}">
+    <div class="kpi-label">{label}</div>
+    <div class="kpi-value">{value}</div>
+    <div class="kpi-sub">{sub}</div>
+</div>
+"""
+
 def get_retention_policy(prob, contract="Month-to-month", monthly_charges=70.0, tech_support="No"):
     if prob < 0.4:
-        return "Thấp", "success", "Khách hàng ổn định. Duy trì chăm sóc định kỳ và ưu đãi tích điểm."
+        return "Thấp", "policy-low", "Khách hàng ổn định. Duy trì chăm sóc định kỳ và ưu đãi tích điểm."
     elif prob < 0.7:
-        return "Trung bình", "warning", "Cần theo dõi. Gửi khảo sát hài lòng và tặng voucher giảm 10% kỳ cước tới."
+        return "Trung bình", "policy-med", "Cần theo dõi. Gửi khảo sát hài lòng và tặng voucher giảm 10% kỳ cước tới."
     else:
         actions = ["Gọi điện CSKH trực tiếp trong 24h."]
         if contract == "Month-to-month":
@@ -185,7 +288,7 @@ def get_retention_policy(prob, contract="Month-to-month", monthly_charges=70.0, 
             actions.append("Tư vấn gói cước tối ưu hơn hoặc tặng thêm dung lượng.")
         if tech_support == "No":
             actions.append("Tặng miễn phí 3 tháng gói TechSupport.")
-        return "Cao", "error", " ".join(actions)
+        return "Cao", "policy-high", " ".join(actions)
 
 def get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment):
     risks, protections = [], []
@@ -196,7 +299,7 @@ def get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, te
         protections.append(f"Hợp đồng dài hạn (<b>{contract}</b>) — mức độ cam kết cao.")
 
     if tenure < 12:
-        risks.append(f"Thời gian sử dụng ngắn (<b>{tenure} tháng</b>) — nhóm khách mới có tỷ lệ rời bỏ cao.")
+        risks.append(f"Thời gian sử dụng ngắn (<b>{tenure} tháng</b>) — nhóm khách mới dễ rời bỏ.")
     elif tenure >= 24:
         protections.append(f"Khách hàng gắn bó lâu năm (<b>{tenure} tháng</b>).")
 
@@ -224,12 +327,12 @@ def create_gauge_chart(prob):
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=pct,
-        number={"suffix": "%", "font": {"size": 38, "color": "#0f172a", "family": "Inter"}},
-        title={"text": "Xác suất rời bỏ (Churn)", "font": {"size": 15, "color": "#475569", "family": "Inter"}},
+        number={"suffix": "%", "font": {"size": 40, "color": "#0f172a", "family": "Inter"}},
+        title={"text": "Xác suất rời bỏ (Churn)", "font": {"size": 14, "color": "#64748b", "family": "Inter"}},
         gauge={
             "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#cbd5e1"},
-            "bar": {"color": bar_color, "thickness": 0.7},
-            "bgcolor": "white",
+            "bar": {"color": bar_color, "thickness": 0.72},
+            "bgcolor": "#f8fafc",
             "borderwidth": 0,
             "steps": [
                 {"range": [0, 40], "color": "#dcfce7"},
@@ -238,14 +341,14 @@ def create_gauge_chart(prob):
             ],
             "threshold": {
                 "line": {"color": "#0f172a", "width": 3},
-                "thickness": 0.8,
+                "thickness": 0.85,
                 "value": 70
             }
         }
     ))
     fig.update_layout(
-        height=260,
-        margin=dict(l=20, r=20, t=45, b=10),
+        height=255,
+        margin=dict(l=20, r=20, t=42, b=10),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)"
     )
@@ -253,28 +356,36 @@ def create_gauge_chart(prob):
 
 # ==================== SIDEBAR ====================
 with st.sidebar:
-    st.markdown("### Telco Churn AI")
     st.markdown("""
-    <div class="sidebar-box">
-        <b>Cấu hình Mô hình</b><br><br>
-        • <b>Thuật toán:</b> Random Forest (GridSearchCV)<br>
-        • <b>Cân bằng dữ liệu:</b> SMOTE (tập Train)<br>
-        • <b>Chỉ số ưu tiên:</b> Recall & F1-Score
-    </div>
-    <div class="sidebar-box">
-        <b>Ngưỡng cảnh báo</b><br><br>
-        • <span style="color:#16a34a;font-weight:600;">Thấp:</span> < 40%<br>
-        • <span style="color:#d97706;font-weight:600;">Trung bình:</span> 40% – 70%<br>
-        • <span style="color:#dc2626;font-weight:600;">Cao:</span> ≥ 70%
-    </div>
-    """, unsafe_allow_html=True)
-    st.caption("DT02 • Telco Customer Churn Prediction")
+<div class="sidebar-brand">
+    <h3>Telco Churn AI</h3>
+    <span>Hệ thống Cảnh báo Sớm • DT02</span>
+</div>
+<div class="sidebar-card">
+    <b>Thông số Mô hình</b><br>
+    • Thuật toán: <b>Random Forest</b><br>
+    • Tối ưu hóa: <b>GridSearchCV</b><br>
+    • Cân bằng lớp: <b>SMOTE (Train)</b><br>
+    • Chỉ số mục tiêu: <b>Recall & F1</b>
+</div>
+<div class="sidebar-card">
+    <b>Phân tầng Cảnh báo</b><br>
+    • <span style="color:#16a34a;font-weight:700;">Thấp:</span> < 40%<br>
+    • <span style="color:#d97706;font-weight:700;">Trung bình:</span> 40% – 70%<br>
+    • <span style="color:#dc2626;font-weight:700;">Cao:</span> ≥ 70%
+</div>
+""", unsafe_allow_html=True)
 
-# ==================== MAIN HEADER ====================
+# ==================== HERO BANNER ====================
 st.markdown("""
-<div class="app-header">
+<div class="hero-banner">
     <h1>Hệ thống Dự báo & Cảnh báo Khách hàng Rời bỏ Dịch vụ</h1>
     <p>Phân tích xác suất Churn theo thời gian thực, giải thích nguyên nhân rủi ro và ước tính doanh thu cần bảo vệ.</p>
+    <div class="hero-badges">
+        <span class="hero-badge">Random Forest + SMOTE</span>
+        <span class="hero-badge">Telco Dataset (7,043 KH)</span>
+        <span class="hero-badge">Revenue at Risk Analytics</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -282,7 +393,7 @@ tab1, tab2 = st.tabs(["Dự báo đơn lẻ", "Dự báo hàng loạt & Phân t�
 
 # ==================== TAB 1: DỰ BÁO ĐƠN LẺ ====================
 with tab1:
-    col_b1, col_b2, _ = st.columns([1.2, 1.2, 3])
+    col_b1, col_b2, _ = st.columns([1.15, 1.15, 3.2])
     if col_b1.button("Nạp mẫu: Rủi ro CAO", use_container_width=True):
         st.session_state.update({"tenure": 2, "contract": "Month-to-month", "monthly": 95.0, "tech": "No"})
     if col_b2.button("Nạp mẫu: Rủi ro THẤP", use_container_width=True):
@@ -291,7 +402,7 @@ with tab1:
     with st.form("single_predict_form"):
         c1, c2, c3 = st.columns(3, gap="large")
         with c1:
-            st.markdown('<div class="form-section-title">1. Hợp đồng & Cước phí</div>', unsafe_allow_html=True)
+            st.markdown('<div class="form-section-title">01 • Hợp đồng & Cước phí</div>', unsafe_allow_html=True)
             tenure = st.number_input("Thời gian sử dụng (tháng)", 0, 72, st.session_state.get("tenure", 12))
             contract = st.selectbox(
                 "Loại hợp đồng", ["Month-to-month", "One year", "Two year"],
@@ -301,7 +412,7 @@ with tab1:
             total_charges = tenure * monthly_charges
 
         with c2:
-            st.markdown('<div class="form-section-title">2. Dịch vụ sử dụng</div>', unsafe_allow_html=True)
+            st.markdown('<div class="form-section-title">02 • Dịch vụ sử dụng</div>', unsafe_allow_html=True)
             internet = st.selectbox("Dịch vụ Internet", ["Fiber optic", "DSL", "No"])
             online_sec = st.selectbox("Bảo mật trực tuyến (OnlineSecurity)", ["No", "Yes", "No internet service"])
             tech_support = st.selectbox(
@@ -313,7 +424,7 @@ with tab1:
             ])
 
         with c3:
-            st.markdown('<div class="form-section-title">3. Hồ sơ khách hàng</div>', unsafe_allow_html=True)
+            st.markdown('<div class="form-section-title">03 • Hồ sơ khách hàng</div>', unsafe_allow_html=True)
             paperless = st.selectbox("Hóa đơn điện tử (PaperlessBilling)", ["Yes", "No"])
             senior = st.selectbox("Khách hàng cao tuổi (SeniorCitizen)", [0, 1])
             partner = st.selectbox("Có người thân / vợ chồng (Partner)", ["No", "Yes"])
@@ -334,8 +445,9 @@ with tab1:
         }])
 
         prob = model.predict_proba(input_df)[0][1]
-        pred_label = "Có (Yes)" if prob >= 0.5 else "Không (No)"
-        level, status_type, policy = get_retention_policy(prob, contract, monthly_charges, tech_support)
+        pred_label = "Có (Rời bỏ)" if prob >= 0.5 else "Không (Ở lại)"
+        level, policy_cls, policy = get_retention_policy(prob, contract, monthly_charges, tech_support)
+        accent_color = "green" if prob < 0.4 else ("amber" if prob < 0.7 else "red")
         risks, protections = get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment)
 
         st.write("")
@@ -344,24 +456,27 @@ with tab1:
             with col_gauge:
                 st.plotly_chart(create_gauge_chart(prob), use_container_width=True)
             with col_info:
-                st.markdown("#### Kết quả đánh giá")
-                m1, m2 = st.columns(2)
-                m1.metric("Dự báo rời bỏ (Churn)", pred_label)
-                m2.metric("Mức độ cảnh báo", level)
-                st.write("")
-                getattr(st, status_type)(f"**Đề xuất giữ chân:** {policy}")
+                k1, k2 = st.columns(2, gap="medium")
+                k1.markdown(render_kpi("Dự báo Churn", pred_label, f"Xác suất: {prob*100:.1f}%", accent_color), unsafe_allow_html=True)
+                k2.markdown(render_kpi("Mức cảnh báo", level, f"Cước: ${monthly_charges:.0f}/tháng", accent_color), unsafe_allow_html=True)
+                st.markdown(f"""
+<div class="policy-box {policy_cls}">
+    <div class="policy-title">Đề xuất chính sách giữ chân</div>
+    {policy}
+</div>
+""", unsafe_allow_html=True)
 
         st.write("")
         rc1, rc2 = st.columns(2, gap="medium")
         with rc1:
-            st.markdown("#### Yếu tố làm tăng rủi ro")
+            st.markdown("##### Yếu tố làm tăng rủi ro rời bỏ")
             if risks:
                 for r in risks:
                     st.markdown(f'<div class="driver-card-risk">{r}</div>', unsafe_allow_html=True)
             else:
                 st.info("Không ghi nhận yếu tố rủi ro nổi bật.")
         with rc2:
-            st.markdown("#### Yếu tố giữ chân khách hàng")
+            st.markdown("##### Yếu tố giữ chân khách hàng")
             if protections:
                 for p in protections:
                     st.markdown(f'<div class="driver-card-safe">{p}</div>', unsafe_allow_html=True)
@@ -371,7 +486,7 @@ with tab1:
 # ==================== TAB 2: DỰ BÁO HÀNG LOẠT & PHÂN TÍCH DOANH THU ====================
 with tab2:
     with st.container(border=True):
-        st.markdown("#### Tải lên danh sách khách hàng (.csv)")
+        st.markdown("##### Tải lên danh sách khách hàng (.csv)")
         uploaded_file = st.file_uploader(
             "Chọn file CSV có cấu trúc giống tập Telco Customer Churn",
             type=["csv"],
@@ -415,13 +530,14 @@ with tab2:
 
             monthly_rev_risk = df_high_risk["MonthlyCharges"].sum()
             annual_rev_risk = monthly_rev_risk * 12
+            high_risk_pct = (len(df_high_risk) / len(df_result) * 100)
 
             st.write("")
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Tổng số khách hàng", f"{len(df_result):,}")
-            m2.metric("Khách rủi ro cao (>= 70%)", f"{len(df_high_risk):,}", f"{(len(df_high_risk) / len(df_result) * 100):.1f}%")
-            m3.metric("Doanh thu rủi ro / tháng", f"${monthly_rev_risk:,.0f}")
-            m4.metric("Doanh thu rủi ro / năm", f"${annual_rev_risk:,.0f}")
+            m1, m2, m3, m4 = st.columns(4, gap="medium")
+            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}", "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
+            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}", f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
+            m3.markdown(render_kpi("Doanh thu rủi ro / tháng", f"${monthly_rev_risk:,.0f}", "Tổng MonthlyCharges nhóm cao", "amber"), unsafe_allow_html=True)
+            m4.markdown(render_kpi("Doanh thu rủi ro / năm", f"${annual_rev_risk:,.0f}", "Ước tính tổn thất 12 tháng", "red"), unsafe_allow_html=True)
 
             st.write("")
             ch1, ch2 = st.columns(2, gap="medium")
@@ -430,12 +546,16 @@ with tab2:
                     tier_counts = df_result["Muc_canh_bao"].value_counts().reindex(["Thấp", "Trung bình", "Cao"]).reset_index()
                     tier_counts.columns = ["Mức cảnh báo", "Số lượng"]
                     fig_pie = px.pie(
-                        tier_counts, names="Mức cảnh báo", values="Số lượng", hole=0.5,
+                        tier_counts, names="Mức cảnh báo", values="Số lượng", hole=0.55,
                         title="Tỷ lệ khách hàng theo Mức độ rủi ro",
                         color="Mức cảnh báo",
                         color_discrete_map={"Thấp": "#16a34a", "Trung bình": "#d97706", "Cao": "#dc2626"}
                     )
-                    fig_pie.update_layout(paper_bgcolor="rgba(0,0,0,0)", margin=dict(t=45, b=10, l=10, r=10))
+                    fig_pie.update_layout(
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        font=dict(family="Inter", color="#334155"),
+                        margin=dict(t=45, b=10, l=10, r=10)
+                    )
                     st.plotly_chart(fig_pie, use_container_width=True)
 
             with ch2:
@@ -447,13 +567,39 @@ with tab2:
                         color_discrete_sequence=["#2563eb"]
                     )
                     fig_hist.add_vline(x=0.70, line_dash="dash", line_color="#dc2626", annotation_text="Ngưỡng cao (70%)")
-                    fig_hist.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=45, b=10, l=10, r=10))
+                    fig_hist.update_layout(
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        plot_bgcolor="rgba(0,0,0,0)",
+                        font=dict(family="Inter", color="#334155"),
+                        margin=dict(t=45, b=10, l=10, r=10)
+                    )
                     st.plotly_chart(fig_hist, use_container_width=True)
 
             st.write("")
             with st.container(border=True):
-                st.markdown("#### Danh sách Top khách hàng có xác suất Churn >= 70%")
-                st.dataframe(df_high_risk, use_container_width=True, hide_index=True)
+                st.markdown("##### Danh sách Top khách hàng có xác suất Churn >= 70%")
+                df_display = df_high_risk.copy()
+                df_display["Xac_suat_Churn"] = df_display["Xac_suat_Churn"] * 100
+
+                st.dataframe(
+                    df_display,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "customerID": "Mã KH",
+                        "Contract": "Hợp đồng",
+                        "tenure": st.column_config.NumberColumn("Tháng SD", format="%d th"),
+                        "MonthlyCharges": st.column_config.NumberColumn("Cước/tháng", format="$%.2f"),
+                        "Xac_suat_Churn": st.column_config.ProgressColumn(
+                            "Xác suất Churn",
+                            min_value=0,
+                            max_value=100,
+                            format="%.1f%%"
+                        ),
+                        "Muc_canh_bao": "Cảnh báo",
+                        "Goi_y_giu_chan": "Gợi ý giữ chân"
+                    }
+                )
 
                 csv_data = df_high_risk.to_csv(index=False).encode("utf-8-sig")
                 st.download_button(
