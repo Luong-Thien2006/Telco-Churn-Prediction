@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import plotly.express as px
 
 st.set_page_config(
-    page_title="Telco Churn Analytics",
+    page_title="Hệ thống Dự báo Khách hàng Rời bỏ",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -20,7 +20,6 @@ html, body, [class*="css"] {
     font-family: 'Inter', sans-serif;
 }
 
-/* Ẩn thanh màu đỏ trên cùng & footer mặc định của Streamlit */
 div[data-testid="stDecoration"] { display: none; }
 footer { visibility: hidden; }
 header[data-testid="stHeader"] { background: transparent; }
@@ -35,7 +34,6 @@ header[data-testid="stHeader"] { background: transparent; }
     max-width: 1320px;
 }
 
-/* Hero Banner Gradient */
 .hero-banner {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
     border-radius: 16px;
@@ -72,7 +70,6 @@ header[data-testid="stHeader"] { background: transparent; }
     color: #f8fafc;
 }
 
-/* Pill Tabs hiện đại */
 .stTabs [data-baseweb="tab-list"] {
     gap: 6px;
     background-color: #e2e8f0;
@@ -98,7 +95,6 @@ header[data-testid="stHeader"] { background: transparent; }
 }
 .stTabs [data-baseweb="tab-highlight"] { display: none; }
 
-/* Custom KPI Cards */
 .kpi-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -137,7 +133,6 @@ header[data-testid="stHeader"] { background: transparent; }
     font-weight: 500;
 }
 
-/* Khung Form nhập liệu */
 div[data-testid="stForm"] {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -156,14 +151,12 @@ div[data-testid="stForm"] {
     border-bottom: 2px solid #eff6ff;
 }
 
-/* Nút bấm bo tròn mượt hơn */
 .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
     border-radius: 10px !important;
     font-weight: 600 !important;
     transition: all 0.15s ease !important;
 }
 
-/* Khung khuyến nghị giữ chân */
 .policy-box {
     border-radius: 12px;
     padding: 1rem 1.25rem;
@@ -195,7 +188,6 @@ div[data-testid="stForm"] {
     margin-bottom: 0.3rem;
 }
 
-/* Thẻ yếu tố tác động (Risk Drivers) */
 .driver-card-risk {
     background-color: #ffffff;
     border: 1px solid #fee2e2;
@@ -205,409 +197,4 @@ div[data-testid="stForm"] {
     margin-bottom: 9px;
     font-size: 0.9rem;
     color: #334155;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-}
-.driver-card-safe {
-    background-color: #ffffff;
-    border: 1px solid #dcfce7;
-    border-left: 4px solid #22c55e;
-    border-radius: 10px;
-    padding: 11px 15px;
-    margin-bottom: 9px;
-    font-size: 0.9rem;
-    color: #334155;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background-color: #ffffff;
-    border-right: 1px solid #e2e8f0;
-}
-.sidebar-brand {
-    background: linear-gradient(135deg, #1e3a8a, #2563eb);
-    color: #ffffff;
-    padding: 14px 16px;
-    border-radius: 12px;
-    margin-bottom: 1rem;
-}
-.sidebar-brand h3 {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #ffffff;
-}
-.sidebar-brand span {
-    font-size: 0.78rem;
-    color: #bfdbfe;
-}
-.sidebar-card {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 12px;
-    font-size: 0.86rem;
-    color: #334155;
-    line-height: 1.6;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# ==================== LOAD MODEL ====================
-@st.cache_resource
-def load_model():
-    return joblib.load("churn_pipeline.pkl")
-
-try:
-    model = load_model()
-except Exception as e:
-    st.error(f"Không thể tải file 'churn_pipeline.pkl'. Chi tiết lỗi: {e}")
-    st.stop()
-
-# ==================== HELPER FUNCTIONS ====================
-def render_kpi(label, value, sub="", accent="blue"):
-    return f"""
-<div class="kpi-card kpi-accent-{accent}">
-    <div class="kpi-label">{label}</div>
-    <div class="kpi-value">{value}</div>
-    <div class="kpi-sub">{sub}</div>
-</div>
-"""
-
-def get_retention_policy(prob, contract="Month-to-month", monthly_charges=70.0, tech_support="No"):
-    if prob < 0.4:
-        return "Thấp", "policy-low", "Khách hàng ổn định. Duy trì chăm sóc định kỳ và ưu đãi tích điểm."
-    elif prob < 0.7:
-        return "Trung bình", "policy-med", "Cần theo dõi. Gửi khảo sát hài lòng và tặng voucher giảm 10% kỳ cước tới."
-    else:
-        actions = ["Gọi điện CSKH trực tiếp trong 24h."]
-        if contract == "Month-to-month":
-            actions.append("Đề xuất chuyển sang hợp đồng 1 năm kèm ưu đãi giảm 15%.")
-        if monthly_charges > 70:
-            actions.append("Tư vấn gói cước tối ưu hơn hoặc tặng thêm dung lượng.")
-        if tech_support == "No":
-            actions.append("Tặng miễn phí 3 tháng gói TechSupport.")
-        return "Cao", "policy-high", " ".join(actions)
-
-def get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment):
-    risks, protections = [], []
-
-    if contract == "Month-to-month":
-        risks.append("Hợp đồng ngắn hạn theo tháng (<b>Month-to-month</b>) — dễ hủy dịch vụ bất kỳ lúc nào.")
-    else:
-        protections.append(f"Hợp đồng dài hạn (<b>{contract}</b>) — mức độ cam kết cao.")
-
-    if tenure < 12:
-        risks.append(f"Thời gian sử dụng ngắn (<b>{tenure} tháng</b>) — nhóm khách mới dễ rời bỏ.")
-    elif tenure >= 24:
-        protections.append(f"Khách hàng gắn bó lâu năm (<b>{tenure} tháng</b>).")
-
-    if monthly_charges > 70:
-        risks.append(f"Cước hàng tháng cao (<b>${monthly_charges:.2f}</b>) — dễ nhạy cảm về giá.")
-    else:
-        protections.append(f"Mức cước hàng tháng hợp lý (<b>${monthly_charges:.2f}</b>).")
-
-    if internet == "Fiber optic":
-        risks.append("Sử dụng gói <b>Fiber optic</b> — nhóm có tỷ lệ Churn cao nhất lịch sử.")
-    if tech_support == "No":
-        risks.append("Chưa đăng ký hỗ trợ kỹ thuật (<b>TechSupport = No</b>).")
-    elif tech_support == "Yes":
-        protections.append("Đã đăng ký gói hỗ trợ kỹ thuật (<b>TechSupport</b>).")
-    if online_sec == "No":
-        risks.append("Chưa dùng dịch vụ bảo mật (<b>OnlineSecurity = No</b>).")
-    if payment == "Electronic check":
-        risks.append("Thanh toán thủ công qua <b>Electronic check</b>.")
-
-    return risks, protections
-
-def create_gauge_chart(prob):
-    pct = prob * 100
-    bar_color = "#16a34a" if pct < 40 else ("#d97706" if pct < 70 else "#dc2626")
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=pct,
-        number={"suffix": "%", "font": {"size": 40, "color": "#0f172a", "family": "Inter"}},
-        title={"text": "Xác suất rời bỏ (Churn)", "font": {"size": 14, "color": "#64748b", "family": "Inter"}},
-        gauge={
-            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#cbd5e1"},
-            "bar": {"color": bar_color, "thickness": 0.72},
-            "bgcolor": "#f8fafc",
-            "borderwidth": 0,
-            "steps": [
-                {"range": [0, 40], "color": "#dcfce7"},
-                {"range": [40, 70], "color": "#fef3c7"},
-                {"range": [70, 100], "color": "#fee2e2"}
-            ],
-            "threshold": {
-                "line": {"color": "#0f172a", "width": 3},
-                "thickness": 0.85,
-                "value": 70
-            }
-        }
-    ))
-    fig.update_layout(
-        height=255,
-        margin=dict(l=20, r=20, t=42, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)"
-    )
-    return fig
-
-# ==================== SIDEBAR ====================
-with st.sidebar:
-    st.markdown("""
-<div class="sidebar-brand">
-    <h3>Telco Churn AI</h3>
-    <span>Hệ thống Cảnh báo Sớm • DT02</span>
-</div>
-<div class="sidebar-card">
-    <b>Thông số Mô hình</b><br>
-    • Thuật toán: <b>Random Forest</b><br>
-    • Tối ưu hóa: <b>GridSearchCV</b><br>
-    • Cân bằng lớp: <b>SMOTE (Train)</b><br>
-    • Chỉ số mục tiêu: <b>Recall & F1</b>
-</div>
-<div class="sidebar-card">
-    <b>Phân tầng Cảnh báo</b><br>
-    • <span style="color:#16a34a;font-weight:700;">Thấp:</span> < 40%<br>
-    • <span style="color:#d97706;font-weight:700;">Trung bình:</span> 40% – 70%<br>
-    • <span style="color:#dc2626;font-weight:700;">Cao:</span> ≥ 70%
-</div>
-""", unsafe_allow_html=True)
-
-# ==================== HERO BANNER ====================
-st.markdown("""
-<div class="hero-banner">
-    <h1>Hệ thống Dự báo & Cảnh báo Khách hàng Rời bỏ Dịch vụ</h1>
-    <p>Phân tích xác suất Churn theo thời gian thực, giải thích nguyên nhân rủi ro và ước tính doanh thu cần bảo vệ.</p>
-    <div class="hero-badges">
-        <span class="hero-badge">Random Forest + SMOTE</span>
-        <span class="hero-badge">Telco Dataset (7,043 KH)</span>
-        <span class="hero-badge">Revenue at Risk Analytics</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-tab1, tab2 = st.tabs(["Dự báo đơn lẻ", "Dự báo hàng loạt & Phân tích doanh thu"])
-
-# ==================== TAB 1: DỰ BÁO ĐƠN LẺ ====================
-with tab1:
-    col_b1, col_b2, _ = st.columns([1.15, 1.15, 3.2])
-    if col_b1.button("Nạp mẫu: Rủi ro CAO", use_container_width=True):
-        st.session_state.update({"tenure": 2, "contract": "Month-to-month", "monthly": 95.0, "tech": "No"})
-    if col_b2.button("Nạp mẫu: Rủi ro THẤP", use_container_width=True):
-        st.session_state.update({"tenure": 60, "contract": "Two year", "monthly": 45.0, "tech": "Yes"})
-
-    with st.form("single_predict_form"):
-        c1, c2, c3 = st.columns(3, gap="large")
-        with c1:
-            st.markdown('<div class="form-section-title">01 • Hợp đồng & Cước phí</div>', unsafe_allow_html=True)
-            tenure = st.number_input("Thời gian sử dụng (tháng)", 0, 72, st.session_state.get("tenure", 12))
-            contract = st.selectbox(
-                "Loại hợp đồng", ["Month-to-month", "One year", "Two year"],
-                index=["Month-to-month", "One year", "Two year"].index(st.session_state.get("contract", "Month-to-month"))
-            )
-            monthly_charges = st.number_input("Cước hàng tháng ($)", 18.0, 120.0, st.session_state.get("monthly", 70.0))
-            total_charges = tenure * monthly_charges
-
-        with c2:
-            st.markdown('<div class="form-section-title">02 • Dịch vụ sử dụng</div>', unsafe_allow_html=True)
-            internet = st.selectbox("Dịch vụ Internet", ["Fiber optic", "DSL", "No"])
-            online_sec = st.selectbox("Bảo mật trực tuyến (OnlineSecurity)", ["No", "Yes", "No internet service"])
-            tech_support = st.selectbox(
-                "Hỗ trợ kỹ thuật (TechSupport)", ["No", "Yes", "No internet service"],
-                index=["No", "Yes", "No internet service"].index(st.session_state.get("tech", "No"))
-            )
-            payment = st.selectbox("Phương thức thanh toán", [
-                "Electronic check", "Mailed check", "Bank transfer (automatic)", "Credit card (automatic)"
-            ])
-
-        with c3:
-            st.markdown('<div class="form-section-title">03 • Hồ sơ khách hàng</div>', unsafe_allow_html=True)
-            paperless = st.selectbox("Hóa đơn điện tử (PaperlessBilling)", ["Yes", "No"])
-            senior = st.selectbox("Khách hàng cao tuổi (SeniorCitizen)", [0, 1])
-            partner = st.selectbox("Có người thân / vợ chồng (Partner)", ["No", "Yes"])
-            dependents = st.selectbox("Có người phụ thuộc (Dependents)", ["No", "Yes"])
-
-        st.write("")
-        submitted = st.form_submit_button("Phân tích & Dự báo ngay", type="primary", use_container_width=True)
-
-    if submitted:
-        input_df = pd.DataFrame([{
-            "tenure": tenure, "Contract": contract, "MonthlyCharges": monthly_charges,
-            "TotalCharges": total_charges, "InternetService": internet,
-            "OnlineSecurity": online_sec, "TechSupport": tech_support,
-            "PaymentMethod": payment, "PaperlessBilling": paperless,
-            "SeniorCitizen": senior, "Partner": partner, "Dependents": dependents,
-            "gender": "Male", "PhoneService": "Yes", "MultipleLines": "No",
-            "OnlineBackup": "No", "DeviceProtection": "No", "StreamingTV": "No", "StreamingMovies": "No"
-        }])
-
-        prob = model.predict_proba(input_df)[0][1]
-        pred_label = "Có (Rời bỏ)" if prob >= 0.5 else "Không (Ở lại)"
-        level, policy_cls, policy = get_retention_policy(prob, contract, monthly_charges, tech_support)
-        accent_color = "green" if prob < 0.4 else ("amber" if prob < 0.7 else "red")
-        risks, protections = get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment)
-
-        st.write("")
-        with st.container(border=True):
-            col_gauge, col_info = st.columns([1.05, 1.45], gap="large")
-            with col_gauge:
-                st.plotly_chart(create_gauge_chart(prob), use_container_width=True)
-            with col_info:
-                k1, k2 = st.columns(2, gap="medium")
-                k1.markdown(render_kpi("Dự báo Churn", pred_label, f"Xác suất: {prob*100:.1f}%", accent_color), unsafe_allow_html=True)
-                k2.markdown(render_kpi("Mức cảnh báo", level, f"Cước: ${monthly_charges:.0f}/tháng", accent_color), unsafe_allow_html=True)
-                st.markdown(f"""
-<div class="policy-box {policy_cls}">
-    <div class="policy-title">Đề xuất chính sách giữ chân</div>
-    {policy}
-</div>
-""", unsafe_allow_html=True)
-
-        st.write("")
-        rc1, rc2 = st.columns(2, gap="medium")
-        with rc1:
-            st.markdown("##### Yếu tố làm tăng rủi ro rời bỏ")
-            if risks:
-                for r in risks:
-                    st.markdown(f'<div class="driver-card-risk">{r}</div>', unsafe_allow_html=True)
-            else:
-                st.info("Không ghi nhận yếu tố rủi ro nổi bật.")
-        with rc2:
-            st.markdown("##### Yếu tố giữ chân khách hàng")
-            if protections:
-                for p in protections:
-                    st.markdown(f'<div class="driver-card-safe">{p}</div>', unsafe_allow_html=True)
-            else:
-                st.warning("Chưa có yếu tố gắn kết mạnh.")
-
-# ==================== TAB 2: DỰ BÁO HÀNG LOẠT & PHÂN TÍCH DOANH THU ====================
-with tab2:
-    with st.container(border=True):
-        st.markdown("##### Tải lên danh sách khách hàng (.csv)")
-        uploaded_file = st.file_uploader(
-            "Chọn file CSV có cấu trúc giống tập Telco Customer Churn",
-            type=["csv"],
-            label_visibility="collapsed"
-        )
-
-    if uploaded_file is not None:
-        try:
-            df_raw = pd.read_csv(uploaded_file)
-            df_work = df_raw.copy()
-
-            customer_ids = df_work["customerID"] if "customerID" in df_work.columns else df_work.index
-            df_features = df_work.drop(columns=[c for c in ["customerID", "Churn"] if c in df_work.columns])
-
-            if "TotalCharges" in df_features.columns:
-                df_features["TotalCharges"] = pd.to_numeric(df_features["TotalCharges"], errors="coerce").fillna(0)
-
-            probs = model.predict_proba(df_features)[:, 1]
-
-            policies = [
-                get_retention_policy(
-                    p,
-                    row.get("Contract", "Month-to-month"),
-                    row.get("MonthlyCharges", 70.0),
-                    row.get("TechSupport", "No")
-                )[2]
-                for p, (_, row) in zip(probs, df_work.iterrows())
-            ]
-
-            df_result = pd.DataFrame({
-                "customerID": customer_ids,
-                "Contract": df_work.get("Contract", ""),
-                "tenure": df_work.get("tenure", 0),
-                "MonthlyCharges": pd.to_numeric(df_work.get("MonthlyCharges", 0), errors="coerce").fillna(0),
-                "Xac_suat_Churn": np.round(probs, 4),
-                "Muc_canh_bao": pd.cut(probs, bins=[-0.01, 0.4, 0.7, 1.01], labels=["Thấp", "Trung bình", "Cao"]),
-                "Goi_y_giu_chan": policies
-            })
-
-            df_high_risk = df_result[df_result["Xac_suat_Churn"] >= 0.70].sort_values(by="Xac_suat_Churn", ascending=False)
-
-            monthly_rev_risk = df_high_risk["MonthlyCharges"].sum()
-            annual_rev_risk = monthly_rev_risk * 12
-            high_risk_pct = (len(df_high_risk) / len(df_result) * 100)
-
-            st.write("")
-            m1, m2, m3, m4 = st.columns(4, gap="medium")
-            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}", "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
-            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}", f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
-            m3.markdown(render_kpi("Doanh thu rủi ro / tháng", f"${monthly_rev_risk:,.0f}", "Tổng MonthlyCharges nhóm cao", "amber"), unsafe_allow_html=True)
-            m4.markdown(render_kpi("Doanh thu rủi ro / năm", f"${annual_rev_risk:,.0f}", "Ước tính tổn thất 12 tháng", "red"), unsafe_allow_html=True)
-
-            st.write("")
-            ch1, ch2 = st.columns(2, gap="medium")
-            with ch1:
-                with st.container(border=True):
-                    tier_counts = df_result["Muc_canh_bao"].value_counts().reindex(["Thấp", "Trung bình", "Cao"]).reset_index()
-                    tier_counts.columns = ["Mức cảnh báo", "Số lượng"]
-                    fig_pie = px.pie(
-                        tier_counts, names="Mức cảnh báo", values="Số lượng", hole=0.55,
-                        title="Tỷ lệ khách hàng theo Mức độ rủi ro",
-                        color="Mức cảnh báo",
-                        color_discrete_map={"Thấp": "#16a34a", "Trung bình": "#d97706", "Cao": "#dc2626"}
-                    )
-                    fig_pie.update_layout(
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        font=dict(family="Inter", color="#334155"),
-                        margin=dict(t=45, b=10, l=10, r=10)
-                    )
-                    st.plotly_chart(fig_pie, use_container_width=True)
-
-            with ch2:
-                with st.container(border=True):
-                    fig_hist = px.histogram(
-                        df_result, x="Xac_suat_Churn", nbins=20,
-                        title="Phân bố Xác suất rời bỏ (Churn Probability)",
-                        labels={"Xac_suat_Churn": "Xác suất Churn", "count": "Số lượng"},
-                        color_discrete_sequence=["#2563eb"]
-                    )
-                    fig_hist.add_vline(x=0.70, line_dash="dash", line_color="#dc2626", annotation_text="Ngưỡng cao (70%)")
-                    fig_hist.update_layout(
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        font=dict(family="Inter", color="#334155"),
-                        margin=dict(t=45, b=10, l=10, r=10)
-                    )
-                    st.plotly_chart(fig_hist, use_container_width=True)
-
-            st.write("")
-            with st.container(border=True):
-                st.markdown("##### Danh sách Top khách hàng có xác suất Churn >= 70%")
-                df_display = df_high_risk.copy()
-                df_display["Xac_suat_Churn"] = df_display["Xac_suat_Churn"] * 100
-
-                st.dataframe(
-                    df_display,
-                    use_container_width=True,
-                    hide_index=True,
-                    column_config={
-                        "customerID": "Mã KH",
-                        "Contract": "Hợp đồng",
-                        "tenure": st.column_config.NumberColumn("Tháng SD", format="%d th"),
-                        "MonthlyCharges": st.column_config.NumberColumn("Cước/tháng", format="$%.2f"),
-                        "Xac_suat_Churn": st.column_config.ProgressColumn(
-                            "Xác suất Churn",
-                            min_value=0,
-                            max_value=100,
-                            format="%.1f%%"
-                        ),
-                        "Muc_canh_bao": "Cảnh báo",
-                        "Goi_y_giu_chan": "Gợi ý giữ chân"
-                    }
-                )
-
-                csv_data = df_high_risk.to_csv(index=False).encode("utf-8-sig")
-                st.download_button(
-                    label="Tải xuống ket_qua_churn.csv",
-                    data=csv_data,
-                    file_name="ket_qua_churn.csv",
-                    mime="text/csv",
-                    type="primary"
-                )
-        except Exception as e:
-            st.error(f"Lỗi khi xử lý file CSV. Vui lòng kiểm tra file có đủ các cột dữ liệu của tập Telco không. Chi tiết: {e}")
+    box-shadow: 0
