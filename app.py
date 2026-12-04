@@ -11,6 +11,12 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Tỷ giá quy đổi hiển thị VNĐ (mô hình gốc huấn luyện trên USD)
+USD_TO_VND = 25000
+
+def format_vnd(amount):
+    return f"{amount:,.0f} VNĐ".replace(",", ".")
+
 # ==================== PREMIUM DASHBOARD CSS ====================
 st.markdown("""
 <style>
@@ -121,10 +127,10 @@ header[data-testid="stHeader"] { background: transparent; }
     margin-bottom: 0.4rem;
 }
 .kpi-value {
-    font-size: 1.75rem;
+    font-size: 1.55rem;
     font-weight: 800;
     color: #0f172a;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 .kpi-sub {
     font-size: 0.82rem;
@@ -245,7 +251,8 @@ section[data-testid="stSidebar"] {
 </style>
 """, unsafe_allow_html=True)
 
-# ==================== TỪ ĐIỂN VIỆT HÓA (GIỮ NGUYÊN YES/NO) ====================
+# ==================== TỪ ĐIỂN VIỆT HÓA 100% ====================
+YES_NO_LABELS = {"Yes": "Có", "No": "Không"}
 CONTRACT_LABELS = {
     "Month-to-month": "Theo từng tháng",
     "One year": "Hợp đồng 1 năm",
@@ -254,11 +261,11 @@ CONTRACT_LABELS = {
 INTERNET_LABELS = {
     "Fiber optic": "Cáp quang",
     "DSL": "Cáp đồng (DSL)",
-    "No": "No"
+    "No": "Không dùng"
 }
 SERVICE_LABELS = {
-    "Yes": "Yes",
-    "No": "No",
+    "Yes": "Có",
+    "No": "Không",
     "No internet service": "Không dùng Internet"
 }
 PAYMENT_LABELS = {
@@ -267,7 +274,7 @@ PAYMENT_LABELS = {
     "Bank transfer (automatic)": "Chuyển khoản tự động",
     "Credit card (automatic)": "Thẻ tín dụng tự động"
 }
-SENIOR_LABELS = {0: "No", 1: "Yes"}
+SENIOR_LABELS = {0: "Không", 1: "Có"}
 
 # ==================== LOAD MODEL ====================
 @st.cache_resource
@@ -277,7 +284,7 @@ def load_model():
 try:
     model = load_model()
 except Exception as e:
-    st.error(f"Không thể tải file 'churn_pipeline.pkl'. Chi tiết lỗi: {e}")
+    st.error(f"Không thể tải tệp 'churn_pipeline.pkl'. Chi tiết lỗi: {e}")
     st.stop()
 
 # ==================== HELPER FUNCTIONS ====================
@@ -290,7 +297,7 @@ def render_kpi(label, value, sub="", accent="blue"):
 </div>
 """
 
-def get_retention_policy(prob, contract="Month-to-month", monthly_charges=70.0, tech_support="No"):
+def get_retention_policy(prob, contract="Month-to-month", monthly_charges_usd=70.0, tech_support="No"):
     if prob < 0.4:
         return "Thấp", "policy-low", "Khách hàng ổn định. Duy trì chăm sóc định kỳ và ưu đãi tích điểm."
     elif prob < 0.7:
@@ -299,13 +306,13 @@ def get_retention_policy(prob, contract="Month-to-month", monthly_charges=70.0, 
         actions = ["Gọi điện chăm sóc khách hàng trực tiếp trong 24 giờ."]
         if contract == "Month-to-month":
             actions.append("Đề xuất chuyển sang hợp đồng 1 năm kèm ưu đãi giảm 15%.")
-        if monthly_charges > 70:
+        if monthly_charges_usd > 70:
             actions.append("Tư vấn gói cước tối ưu hơn hoặc tặng thêm dung lượng.")
         if tech_support == "No":
             actions.append("Tặng miễn phí 3 tháng gói Hỗ trợ kỹ thuật.")
         return "Cao", "policy-high", " ".join(actions)
 
-def get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment):
+def get_risk_drivers(tenure, contract, monthly_charges_vnd, internet, online_sec, tech_support, payment):
     risks, protections = [], []
 
     if contract == "Month-to-month":
@@ -318,19 +325,19 @@ def get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, te
     elif tenure >= 24:
         protections.append(f"Khách hàng gắn bó lâu năm (<b>{tenure} tháng</b>).")
 
-    if monthly_charges > 70:
-        risks.append(f"Cước hàng tháng cao (<b>${monthly_charges:.2f}</b>) — dễ nhạy cảm về giá.")
+    if monthly_charges_vnd > 70 * USD_TO_VND:
+        risks.append(f"Cước hàng tháng cao (<b>{format_vnd(monthly_charges_vnd)}</b>) — dễ nhạy cảm về giá.")
     else:
-        protections.append(f"Mức cước hàng tháng hợp lý (<b>${monthly_charges:.2f}</b>).")
+        protections.append(f"Mức cước hàng tháng hợp lý (<b>{format_vnd(monthly_charges_vnd)}</b>).")
 
     if internet == "Fiber optic":
         risks.append("Đang dùng gói <b>Cáp quang</b> — nhóm có tỷ lệ rời bỏ cao nhất trong dữ liệu lịch sử.")
     if tech_support == "No":
-        risks.append("Chưa đăng ký gói <b>Hỗ trợ kỹ thuật (No)</b>.")
+        risks.append("Chưa đăng ký gói <b>Hỗ trợ kỹ thuật</b>.")
     elif tech_support == "Yes":
-        protections.append("Đã đăng ký gói <b>Hỗ trợ kỹ thuật (Yes)</b>.")
+        protections.append("Đã đăng ký gói <b>Hỗ trợ kỹ thuật</b>.")
     if online_sec == "No":
-        risks.append("Chưa dùng dịch vụ <b>Bảo mật trực tuyến (No)</b>.")
+        risks.append("Chưa dùng dịch vụ <b>Bảo mật trực tuyến</b>.")
     if payment == "Electronic check":
         risks.append("Thanh toán thủ công qua <b>Séc điện tử</b>.")
 
@@ -378,10 +385,10 @@ with st.sidebar:
 </div>
 <div class="sidebar-card">
     <b>Thông số Mô hình</b><br>
-    • Thuật toán: <b>Random Forest</b><br>
-    • Tối ưu hóa: <b>GridSearchCV</b><br>
+    • Thuật toán: <b>Rừng ngẫu nhiên (Random Forest)</b><br>
+    • Tối ưu hóa: <b>Tìm kiếm lưới (GridSearchCV)</b><br>
     • Cân bằng lớp: <b>SMOTE (Tập huấn luyện)</b><br>
-    • Chỉ số mục tiêu: <b>Recall & F1</b>
+    • Quy đổi tiền tệ: <b>1 USD = 25.000 VNĐ</b>
 </div>
 <div class="sidebar-card">
     <b>Phân tầng Cảnh báo</b><br>
@@ -395,11 +402,11 @@ with st.sidebar:
 st.markdown("""
 <div class="hero-banner">
     <h1>Hệ thống Dự báo & Cảnh báo Khách hàng Rời bỏ Dịch vụ</h1>
-    <p>Phân tích xác suất rời bỏ theo thời gian thực, giải thích nguyên nhân rủi ro và ước tính doanh thu cần bảo vệ.</p>
+    <p>Phân tích xác suất rời bỏ theo thời gian thực, giải thích nguyên nhân rủi ro và ước tính doanh thu cần bảo vệ bằng VNĐ.</p>
     <div class="hero-badges">
-        <span class="hero-badge">Random Forest + SMOTE</span>
-        <span class="hero-badge">Dữ liệu Viễn thông (7,043 KH)</span>
-        <span class="hero-badge">Phân tích Doanh thu Rủi ro</span>
+        <span class="hero-badge">Mô hình Random Forest + SMOTE</span>
+        <span class="hero-badge">Dữ liệu Viễn thông (7.043 KH)</span>
+        <span class="hero-badge">Phân tích Doanh thu Rủi ro (VNĐ)</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -410,9 +417,9 @@ tab1, tab2 = st.tabs(["Dự báo đơn lẻ", "Dự báo hàng loạt & Phân t�
 with tab1:
     col_b1, col_b2, _ = st.columns([1.15, 1.15, 3.2])
     if col_b1.button("Nạp mẫu: Rủi ro CAO", use_container_width=True):
-        st.session_state.update({"tenure": 2, "contract": "Month-to-month", "monthly": 95.0, "tech": "No"})
+        st.session_state.update({"tenure": 2, "contract": "Month-to-month", "monthly_vnd": 2375000, "tech": "No"})
     if col_b2.button("Nạp mẫu: Rủi ro THẤP", use_container_width=True):
-        st.session_state.update({"tenure": 60, "contract": "Two year", "monthly": 45.0, "tech": "Yes"})
+        st.session_state.update({"tenure": 60, "contract": "Two year", "monthly_vnd": 1125000, "tech": "Yes"})
 
     with st.form("single_predict_form"):
         c1, c2, c3 = st.columns(3, gap="large")
@@ -425,8 +432,15 @@ with tab1:
                 index=["Month-to-month", "One year", "Two year"].index(st.session_state.get("contract", "Month-to-month")),
                 format_func=lambda x: CONTRACT_LABELS[x]
             )
-            monthly_charges = st.number_input("Cước hàng tháng ($)", 18.0, 120.0, st.session_state.get("monthly", 70.0))
-            total_charges = tenure * monthly_charges
+            monthly_charges_vnd = st.number_input(
+                "Cước hàng tháng (VNĐ)",
+                min_value=450000,
+                max_value=3000000,
+                value=int(st.session_state.get("monthly_vnd", 1750000)),
+                step=50000
+            )
+            monthly_charges_usd = monthly_charges_vnd / USD_TO_VND
+            total_charges_usd = tenure * monthly_charges_usd
 
         with c2:
             st.markdown('<div class="form-section-title">02 • Dịch vụ sử dụng</div>', unsafe_allow_html=True)
@@ -454,18 +468,18 @@ with tab1:
 
         with c3:
             st.markdown('<div class="form-section-title">03 • Hồ sơ khách hàng</div>', unsafe_allow_html=True)
-            paperless = st.selectbox("Hóa đơn điện tử", ["Yes", "No"])
+            paperless = st.selectbox("Hóa đơn điện tử", ["Yes", "No"], format_func=lambda x: YES_NO_LABELS[x])
             senior = st.selectbox("Khách hàng cao tuổi", [0, 1], format_func=lambda x: SENIOR_LABELS[x])
-            partner = st.selectbox("Có người thân / vợ chồng", ["No", "Yes"])
-            dependents = st.selectbox("Có người phụ thuộc", ["No", "Yes"])
+            partner = st.selectbox("Có người thân / vợ chồng", ["No", "Yes"], format_func=lambda x: YES_NO_LABELS[x])
+            dependents = st.selectbox("Có người phụ thuộc", ["No", "Yes"], format_func=lambda x: YES_NO_LABELS[x])
 
         st.write("")
         submitted = st.form_submit_button("Phân tích & Dự báo ngay", type="primary", use_container_width=True)
 
     if submitted:
         input_df = pd.DataFrame([{
-            "tenure": tenure, "Contract": contract, "MonthlyCharges": monthly_charges,
-            "TotalCharges": total_charges, "InternetService": internet,
+            "tenure": tenure, "Contract": contract, "MonthlyCharges": monthly_charges_usd,
+            "TotalCharges": total_charges_usd, "InternetService": internet,
             "OnlineSecurity": online_sec, "TechSupport": tech_support,
             "PaymentMethod": payment, "PaperlessBilling": paperless,
             "SeniorCitizen": senior, "Partner": partner, "Dependents": dependents,
@@ -475,9 +489,9 @@ with tab1:
 
         prob = model.predict_proba(input_df)[0][1]
         pred_label = "Có (Rời bỏ)" if prob >= 0.5 else "Không (Ở lại)"
-        level, policy_cls, policy = get_retention_policy(prob, contract, monthly_charges, tech_support)
+        level, policy_cls, policy = get_retention_policy(prob, contract, monthly_charges_usd, tech_support)
         accent_color = "green" if prob < 0.4 else ("amber" if prob < 0.7 else "red")
-        risks, protections = get_risk_drivers(tenure, contract, monthly_charges, internet, online_sec, tech_support, payment)
+        risks, protections = get_risk_drivers(tenure, contract, monthly_charges_vnd, internet, online_sec, tech_support, payment)
 
         st.write("")
         with st.container(border=True):
@@ -487,7 +501,7 @@ with tab1:
             with col_info:
                 k1, k2 = st.columns(2, gap="medium")
                 k1.markdown(render_kpi("Dự báo rời bỏ", pred_label, f"Xác suất: {prob*100:.1f}%", accent_color), unsafe_allow_html=True)
-                k2.markdown(render_kpi("Mức cảnh báo", level, f"Cước: ${monthly_charges:.0f}/tháng", accent_color), unsafe_allow_html=True)
+                k2.markdown(render_kpi("Mức cảnh báo", level, f"Cước: {format_vnd(monthly_charges_vnd)}/tháng", accent_color), unsafe_allow_html=True)
                 st.markdown(f"""
 <div class="policy-box {policy_cls}">
     <div class="policy-title">Đề xuất chính sách giữ chân</div>
@@ -545,28 +559,30 @@ with tab2:
                 for p, (_, row) in zip(probs, df_work.iterrows())
             ]
 
+            monthly_vnd_series = pd.to_numeric(df_work.get("MonthlyCharges", 0), errors="coerce").fillna(0) * USD_TO_VND
+
             df_result = pd.DataFrame({
-                "customerID": customer_ids,
-                "Contract": df_work.get("Contract", "").map(lambda x: CONTRACT_LABELS.get(x, x)),
-                "tenure": df_work.get("tenure", 0),
-                "MonthlyCharges": pd.to_numeric(df_work.get("MonthlyCharges", 0), errors="coerce").fillna(0),
-                "Xac_suat_Churn": np.round(probs, 4),
+                "Ma_KH": customer_ids,
+                "Loai_hop_dong": df_work.get("Contract", "").map(lambda x: CONTRACT_LABELS.get(x, x)),
+                "Thang_su_dung": df_work.get("tenure", 0),
+                "Cuoc_thang_VND": monthly_vnd_series.round(0),
+                "Xac_suat_roi_bo": np.round(probs, 4),
                 "Muc_canh_bao": pd.cut(probs, bins=[-0.01, 0.4, 0.7, 1.01], labels=["Thấp", "Trung bình", "Cao"]),
                 "Goi_y_giu_chan": policies
             })
 
-            df_high_risk = df_result[df_result["Xac_suat_Churn"] >= 0.70].sort_values(by="Xac_suat_Churn", ascending=False)
+            df_high_risk = df_result[df_result["Xac_suat_roi_bo"] >= 0.70].sort_values(by="Xac_suat_roi_bo", ascending=False)
 
-            monthly_rev_risk = df_high_risk["MonthlyCharges"].sum()
-            annual_rev_risk = monthly_rev_risk * 12
+            monthly_rev_risk_vnd = df_high_risk["Cuoc_thang_VND"].sum()
+            annual_rev_risk_vnd = monthly_rev_risk_vnd * 12
             high_risk_pct = (len(df_high_risk) / len(df_result) * 100)
 
             st.write("")
             m1, m2, m3, m4 = st.columns(4, gap="medium")
-            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}", "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
-            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}", f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
-            m3.markdown(render_kpi("Doanh thu rủi ro / tháng", f"${monthly_rev_risk:,.0f}", "Tổng cước tháng nhóm rủi ro cao", "amber"), unsafe_allow_html=True)
-            m4.markdown(render_kpi("Doanh thu rủi ro / năm", f"${annual_rev_risk:,.0f}", "Ước tính tổn thất 12 tháng", "red"), unsafe_allow_html=True)
+            m1.markdown(render_kpi("Tổng khách hàng", f"{len(df_result):,}".replace(",", "."), "Dữ liệu đã phân tích", "blue"), unsafe_allow_html=True)
+            m2.markdown(render_kpi("Rủi ro cao (>=70%)", f"{len(df_high_risk):,}".replace(",", "."), f"Chiếm {high_risk_pct:.1f}% tổng tập", "red"), unsafe_allow_html=True)
+            m3.markdown(render_kpi("Doanh thu rủi ro / tháng", format_vnd(monthly_rev_risk_vnd), "Tổng cước tháng nhóm rủi ro cao", "amber"), unsafe_allow_html=True)
+            m4.markdown(render_kpi("Doanh thu rủi ro / năm", format_vnd(annual_rev_risk_vnd), "Ước tính tổn thất 12 tháng", "red"), unsafe_allow_html=True)
 
             st.write("")
             ch1, ch2 = st.columns(2, gap="medium")
@@ -590,9 +606,9 @@ with tab2:
             with ch2:
                 with st.container(border=True):
                     fig_hist = px.histogram(
-                        df_result, x="Xac_suat_Churn", nbins=20,
+                        df_result, x="Xac_suat_roi_bo", nbins=20,
                         title="Phân bố Xác suất rời bỏ dịch vụ",
-                        labels={"Xac_suat_Churn": "Xác suất rời bỏ", "count": "Số lượng"},
+                        labels={"Xac_suat_roi_bo": "Xác suất rời bỏ", "count": "Số lượng"},
                         color_discrete_sequence=["#2563eb"]
                     )
                     fig_hist.add_vline(x=0.70, line_dash="dash", line_color="#dc2626", annotation_text="Ngưỡng cao (70%)")
@@ -608,18 +624,18 @@ with tab2:
             with st.container(border=True):
                 st.markdown("##### Danh sách Top khách hàng có xác suất rời bỏ >= 70%")
                 df_display = df_high_risk.copy()
-                df_display["Xac_suat_Churn"] = df_display["Xac_suat_Churn"] * 100
+                df_display["Xac_suat_roi_bo"] = df_display["Xac_suat_roi_bo"] * 100
 
                 st.dataframe(
                     df_display,
                     use_container_width=True,
                     hide_index=True,
                     column_config={
-                        "customerID": "Mã KH",
-                        "Contract": "Loại hợp đồng",
-                        "tenure": st.column_config.NumberColumn("Tháng SD", format="%d th"),
-                        "MonthlyCharges": st.column_config.NumberColumn("Cước/tháng", format="$%.2f"),
-                        "Xac_suat_Churn": st.column_config.ProgressColumn(
+                        "Ma_KH": "Mã KH",
+                        "Loai_hop_dong": "Loại hợp đồng",
+                        "Thang_su_dung": st.column_config.NumberColumn("Tháng SD", format="%d th"),
+                        "Cuoc_thang_VND": st.column_config.NumberColumn("Cước/tháng (VNĐ)", format="%,.0f ₫"),
+                        "Xac_suat_roi_bo": st.column_config.ProgressColumn(
                             "Xác suất rời bỏ",
                             min_value=0,
                             max_value=100,
